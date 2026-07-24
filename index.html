@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>00중학교 3학년 1반 진학상담 개별 예약 시스템</title>
+  <!-- Google Fonts (Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#f4f7f4',
+              100: '#eaefe9',
+              200: '#d5e0d3',
+              300: '#b2c7af',
+              400: '#89a885',
+              500: '#5c7850',
+              600: '#4a6340',
+              700: '#3c5034',
+              800: '#32412c',
+              900: '#2b3726',
+            },
+            warm: {
+              canvas: '#f9f8f6',
+              card: '#ffffff',
+              sand: '#f2efe9',
+              border: '#e5e0d8',
+              muted: '#6b7280',
+              dark: '#2c352b',
+              terracotta: '#c86d51',
+              terracottaHover: '#b35d43',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f9f8f6;
+      color: #2c352b;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f2efe9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b2c7af;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5c7850;
+    }
+    /* Print Styles */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .card-print {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sage-200">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-warm-border sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo / Title -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('notice')">
+          <div class="w-11 h-11 rounded-xl bg-sage-500 text-white flex items-center justify-center font-bold text-lg shadow-md">
+            🏫
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span id="headerSchoolName" class="text-xs font-semibold px-2 py-0.5 rounded bg-sage-100 text-sage-700">00중학교</span>
+              <span id="headerGradeClass" class="text-xs font-medium text-slate-500">3학년 1반</span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold text-warm-dark tracking-tight">진학상담 개별 예약 시스템</h1>
+          </div>
+        </div>
+
+        <!-- Single File Download Badge / Status Info -->
+        <div class="hidden md:flex items-center space-x-3 text-xs text-slate-600 bg-warm-sand px-3 py-1.5 rounded-lg border border-warm-border">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>단일 HTML 실행 모드 (더블클릭 실행 가능)</span>
+          <span class="text-slate-400">|</span>
+          <span id="headerBookedBadge" class="font-medium text-sage-700">예약 건수: 0건</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex space-x-1 sm:space-x-2 border-t border-slate-100 pt-2 pb-1 overflow-x-auto text-sm">
+        <button id="tab-notice" onclick="switchTab('notice')" class="px-3 py-2 rounded-lg font-medium transition flex items-center space-x-1.5 whitespace-nowrap bg-sage-500 text-white shadow-sm">
+          <span>📄</span>
+          <span>가정통신문 안내</span>
+        </button>
+        <button id="tab-reserve" onclick="switchTab('reserve')" class="px-3 py-2 rounded-lg font-medium transition flex items-center space-x-1.5 whitespace-nowrap text-slate-600 hover:bg-sage-100 hover:text-sage-700">
+          <span>📅</span>
+          <span>개별 예약 신청</span>
+        </button>
+        <button id="tab-my-booking" onclick="switchTab('my-booking')" class="px-3 py-2 rounded-lg font-medium transition flex items-center space-x-1.5 whitespace-nowrap text-slate-600 hover:bg-sage-100 hover:text-sage-700">
+          <span>🔍</span>
+          <span>내 예약 조회/수정</span>
+        </button>
+        <button id="tab-ai-guide" onclick="switchTab('ai-guide')" class="px-3 py-2 rounded-lg font-medium transition flex items-center space-x-1.5 whitespace-nowrap text-slate-600 hover:bg-sage-100 hover:text-sage-700">
+          <span>🤖</span>
+          <span>AI 진학 가이드</span>
+        </button>
+        <button id="tab-teacher" onclick="switchTab('teacher')" class="px-3 py-2 rounded-lg font-medium transition flex items-center space-x-1.5 whitespace-nowrap text-slate-600 hover:bg-sage-100 hover:text-sage-700">
+          <span>👨‍🏫</span>
+          <span>담임교사 관리자</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- 1. NOTICE TAB (가정통신문 안내) -->
+    <section id="view-notice" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-warm-border p-6 sm:p-10 relative overflow-hidden card-print">
+        <!-- Watermark / Decorative Badge -->
+        <div class="absolute -right-12 -top-12 w-40 h-40 bg-sage-50 rounded-full flex items-center justify-center opacity-60 pointer-events-none">
+          <span class="text-6xl">📜</span>
+        </div>
+
+        <!-- Document Header -->
+        <div class="border-b-2 border-sage-500 pb-6 mb-6">
+          <div class="flex items-center justify-between text-xs sm:text-sm text-slate-500 mb-2">
+            <span id="noticeHeaderDocNo">제 2026-0901 호</span>
+            <span id="noticeHeaderDate">2026년 8월 25일</span>
+          </div>
+          <h2 id="noticeTitleText" class="text-2xl sm:text-3xl font-bold text-warm-dark tracking-tight mb-2">
+            2026학년도 2학기 3학년 1반 학부모 진학 상담 일정 안내
+          </h2>
+          <p id="noticeSubText" class="text-sage-700 font-medium">
+            00중학교 3학년 1반 학부모님 안녕하십니까.
+          </p>
+        </div>
+
+        <!-- Mandatory Highlight Banner -->
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mb-8">
+          <div class="flex items-start space-x-3">
+            <span class="text-amber-600 text-xl">⚠️</span>
+            <div>
+              <h3 class="font-bold text-amber-900 text-sm sm:text-base">필독 필수 안내 사항</h3>
+              <p id="noticeMandatoryText" class="text-amber-800 text-sm mt-1 leading-relaxed">
+                방문 전 상담하고 싶은 학교가 일반고인지 특성화고인지 부터 결정하고 오시면 감사하겠습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notice Content Body -->
+        <div class="space-y-6 text-slate-700 leading-relaxed text-sm sm:text-base">
+          <p>
+            결실의 계절을 맞아 학부모님의 가정에 늘 건강과 행복이 가득하기를 기원합니다.<br>
+            본교 3학년 학생들의 성공적인 고등학교 진학 준비를 위해 아래와 같이 <strong>1:1 개별 학부모 진학 상담</strong>을 진행하고자 합니다.
+          </p>
+
+          <div class="bg-warm-canvas rounded-xl p-5 border border-warm-border space-y-3">
+            <h4 class="font-bold text-warm-dark text-base border-b border-warm-border pb-2 flex items-center space-x-2">
+              <span>📌</span>
+              <span>상담 개요 및 운영 방식</span>
+            </h4>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex items-start space-x-2">
+                <span class="font-bold text-sage-600 min-w-[70px]">1. 운영 기간:</span>
+                <span id="noticeDateRange">2026년 9월 1일(월) ~ 9월 5일(금) [총 5일간]</span>
+              </li>
+              <li class="flex items-start space-x-2">
+                <span class="font-bold text-sage-600 min-w-[70px]">2. 상담 시간:</span>
+                <span id="noticeTimeRange">1회당 20분 진행 (일 8회 운영)</span>
+              </li>
+              <li class="flex items-start space-x-2">
+                <span class="font-bold text-sage-600 min-w-[70px]">3. 상담 장소:</span>
+                <span>3학년 1반 교실 (본관 3층)</span>
+              </li>
+              <li class="flex items-start space-x-2">
+                <span class="font-bold text-sage-600 min-w-[70px]">4. 신청 방법:</span>
+                <span>본 온라인 페이지에서 선착순 원하는 일시를 선택하여 직접 예약</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Schedule Grid Summary -->
+          <div>
+            <h4 class="font-bold text-warm-dark text-base mb-3 flex items-center space-x-2">
+              <span>⏰</span>
+              <span>일자별/시간대별 상담 시간표</span>
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-emerald-50/60 rounded-xl p-4 border border-emerald-200">
+                <h5 class="font-bold text-emerald-900 text-sm mb-2 flex items-center space-x-1.5">
+                  <span>🌅</span>
+                  <span>오전 상담 (총 4회)</span>
+                </h5>
+                <p id="noticeMorningRange" class="text-xs text-emerald-800 font-medium mb-2">오전 09:00 ~ 12:00</p>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-white p-2 rounded border border-emerald-100 text-center font-medium">1회: 09:00 ~ 09:20</div>
+                  <div class="bg-white p-2 rounded border border-emerald-100 text-center font-medium">2회: 09:40 ~ 10:00</div>
+                  <div class="bg-white p-2 rounded border border-emerald-100 text-center font-medium">3회: 10:20 ~ 10:40</div>
+                  <div class="bg-white p-2 rounded border border-emerald-100 text-center font-medium">4회: 11:00 ~ 11:20</div>
+                </div>
+              </div>
+
+              <div class="bg-amber-50/60 rounded-xl p-4 border border-amber-200">
+                <h5 class="font-bold text-amber-900 text-sm mb-2 flex items-center space-x-1.5">
+                  <span>🌆</span>
+                  <span>오후 상담 (총 4회)</span>
+                </h5>
+                <p id="noticeAfternoonRange" class="text-xs text-amber-800 font-medium mb-2">오후 14:00 ~ 17:00</p>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="bg-white p-2 rounded border border-amber-100 text-center font-medium">5회: 14:00 ~ 14:20</div>
+                  <div class="bg-white p-2 rounded border border-amber-100 text-center font-medium">6회: 14:40 ~ 15:00</div>
+                  <div class="bg-white p-2 rounded border border-amber-100 text-center font-medium">7회: 15:20 ~ 15:40</div>
+                  <div class="bg-white p-2 rounded border border-amber-100 text-center font-medium">8회: 16:00 ~ 16:20</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Closing Sign -->
+          <div class="pt-8 text-center space-y-2 border-t border-warm-border">
+            <p class="font-bold text-xl text-warm-dark" id="noticeFooterSchoolName">00중학교장</p>
+            <p class="text-sm text-sage-700 font-semibold" id="noticeFooterTeacher">3학년 1반 담임교사 드림</p>
+          </div>
+        </div>
+
+        <!-- Action Call Buttons -->
+        <div class="mt-8 pt-6 border-t border-warm-border flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+          <button onclick="window.print()" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-warm-border bg-warm-sand hover:bg-warm-border text-slate-700 text-sm font-semibold transition flex items-center justify-center space-x-2">
+            <span>🖨️</span>
+            <span>가정통신문 인쇄하기</span>
+          </button>
+          <button onclick="switchTab('reserve')" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shadow-lg shadow-sage-200 transition flex items-center justify-center space-x-2">
+            <span>📅</span>
+            <span>진학 상담 예약 신청하기 &rarr;</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RESERVATION WIZARD TAB (개별 예약 신청) -->
+    <section id="view-reserve" class="space-y-6 hidden">
+      <!-- Wizard Progress Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-warm-border">
+        <div class="flex items-center justify-between max-w-2xl mx-auto">
+          <!-- Step 1 Indicator -->
+          <div id="step-ind-1" class="flex flex-col items-center space-y-1">
+            <div id="step-num-1" class="w-9 h-9 rounded-full bg-sage-500 text-white font-bold flex items-center justify-center text-sm ring-4 ring-sage-100">1</div>
+            <span class="text-xs font-semibold text-sage-700">일시 선택</span>
+          </div>
+          <div class="flex-1 h-0.5 bg-slate-200 mx-2"></div>
+          <!-- Step 2 Indicator -->
+          <div id="step-ind-2" class="flex flex-col items-center space-y-1">
+            <div id="step-num-2" class="w-9 h-9 rounded-full bg-slate-200 text-slate-500 font-bold flex items-center justify-center text-sm">2</div>
+            <span class="text-xs font-medium text-slate-500">인적사항</span>
+          </div>
+          <div class="flex-1 h-0.5 bg-slate-200 mx-2"></div>
+          <!-- Step 3 Indicator -->
+          <div id="step-ind-3" class="flex flex-col items-center space-y-1">
+            <div id="step-num-3" class="w-9 h-9 rounded-full bg-slate-200 text-slate-500 font-bold flex items-center justify-center text-sm">3</div>
+            <span class="text-xs font-medium text-slate-500">조회코드 설정</span>
+          </div>
+          <div class="flex-1 h-0.5 bg-slate-200 mx-2"></div>
+          <!-- Step 4 Indicator -->
+          <div id="step-ind-4" class="flex flex-col items-center space-y-1">
+            <div id="step-num-4" class="w-9 h-9 rounded-full bg-slate-200 text-slate-500 font-bold flex items-center justify-center text-sm">4</div>
+            <span class="text-xs font-medium text-slate-500">예약 완료</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 1: TIME SLOT SELECTION -->
+      <div id="wizard-step-1" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-warm-border space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-warm-border pb-4">
+          <div>
+            <h3 class="text-xl font-bold text-warm-dark">Step 1. 상담 원하시는 일시를 선택해 주세요</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">원하시는 상담 날짜 탭을 누른 후, 신청 가능한 시간대를 클릭해 주세요.</p>
+          </div>
+          <!-- Day Tab Filters -->
+          <div id="dateTabButtons" class="flex space-x-1 bg-warm-canvas p-1 rounded-xl border border-warm-border overflow-x-auto">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Legend / Info -->
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
+          <div class="flex items-center space-x-4">
+            <span class="flex items-center space-x-1.5">
+              <span class="w-3.5 h-3.5 rounded border-2 border-sage-500 bg-white inline-block"></span>
+              <span>신청 가능</span>
+            </span>
+            <span class="flex items-center space-x-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-slate-200 border border-slate-300 inline-block"></span>
+              <span>예약 완료</span>
+            </span>
+            <span class="flex items-center space-x-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-300 inline-block"></span>
+              <span>상담 차단</span>
+            </span>
+            <span class="flex items-center space-x-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-sage-500 inline-block"></span>
+              <span>내가 선택함</span>
+            </span>
+          </div>
+          <span id="selectedSlotPreviewText" class="font-bold text-sage-700">선택한 시간: 없음</span>
+        </div>
+
+        <!-- Slots Container (Morning & Afternoon) -->
+        <div class="space-y-6">
+          <!-- Morning Section -->
+          <div>
+            <h4 class="text-sm font-bold text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-lg inline-block mb-3">
+              🌅 오전 세션 (09:00 ~ 12:00)
+            </h4>
+            <div id="morningSlotGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Afternoon Section -->
+          <div>
+            <h4 class="text-sm font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-lg inline-block mb-3">
+              🌆 오후 세션 (14:00 ~ 17:00)
+            </h4>
+            <div id="afternoonSlotGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 1 Navigation -->
+        <div class="pt-6 border-t border-warm-border flex justify-end">
+          <button id="btn-step1-next" onclick="goToStep(2)" disabled class="px-6 py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm transition cursor-not-allowed">
+            다음 단계 (인적사항 입력) &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: STUDENT & PARENT INFORMATION -->
+      <div id="wizard-step-2" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-warm-border space-y-6 hidden">
+        <div class="border-b border-warm-border pb-4">
+          <h3 class="text-xl font-bold text-warm-dark">Step 2. 상담 인적사항 및 사전 질문 입력</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">담임선생님께서 원활하게 상담을 준비할 수 있도록 내용을 입력해 주세요.</p>
+        </div>
+
+        <!-- Selected Slot Summary Box -->
+        <div class="bg-sage-50 border border-sage-200 rounded-xl p-4 flex items-center justify-between">
+          <div class="flex items-center space-x-3">
+            <span class="text-2xl">📅</span>
+            <div>
+              <p class="text-xs text-sage-600 font-medium">선택된 상담 일정</p>
+              <p id="step2SlotSummary" class="text-base font-bold text-sage-800">2026년 9월 1일(월) 09:00 ~ 09:20</p>
+            </div>
+          </div>
+          <button onclick="goToStep(1)" class="text-xs text-sage-700 underline font-semibold hover:text-sage-900">시간 변경</button>
+        </div>
+
+        <form id="form-reservation-info" onsubmit="event.preventDefault(); goToStep(3);" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Student Name -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">학생 이름 <span class="text-red-500">*</span></label>
+              <input type="text" id="inputStudentName" required placeholder="예: 김민준" class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+            </div>
+            <!-- Parent Name -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">학부모 이름 <span class="text-red-500">*</span></label>
+              <input type="text" id="inputParentName" required placeholder="예: 김철수" class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+            </div>
+          </div>
+
+          <!-- Contact Number -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">연락처 (휴대폰 번호) <span class="text-red-500">*</span></label>
+            <input type="tel" id="inputContact" required placeholder="예: 010-1234-5678" class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+          </div>
+
+          <!-- High School Choice (Mandatory) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">희망 고등학교 유형 <span class="text-red-500">* (필수)</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="border border-warm-border rounded-xl p-3 flex items-center space-x-2 cursor-pointer hover:bg-sage-50 transition">
+                <input type="radio" name="highSchoolChoice" value="GENERAL" checked class="text-sage-600 focus:ring-sage-400">
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">🏫 일반계고등학교</span>
+              </label>
+              <label class="border border-warm-border rounded-xl p-3 flex items-center space-x-2 cursor-pointer hover:bg-sage-50 transition">
+                <input type="radio" name="highSchoolChoice" value="VOCATIONAL" class="text-sage-600 focus:ring-sage-400">
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">⚙️ 특성화고 / 마이스터고</span>
+              </label>
+              <label class="border border-warm-border rounded-xl p-3 flex items-center space-x-2 cursor-pointer hover:bg-sage-50 transition">
+                <input type="radio" name="highSchoolChoice" value="UNDECIDED" class="text-sage-600 focus:ring-sage-400">
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">❓ 아직 미정 (상담 후 결정)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Target Schools -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">관심/희망 학교 지망 순위 (선택)</label>
+            <input type="text" id="inputTargetSchools" placeholder="예: 1지망: 서울고, 2지망: 세종고" class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+          </div>
+
+          <!-- Pre-Questions -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">담임선생님께 사전 문의하고 싶은 사항 (선택)</label>
+            <textarea id="inputPreQuestions" rows="3" placeholder="예: 내신 성적 대비 지원 가능 여부, 특성화고 특별전형 자격요건 등이 궁금합니다." class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm"></textarea>
+          </div>
+
+          <!-- Step 2 Navigation -->
+          <div class="pt-6 border-t border-warm-border flex justify-between">
+            <button type="button" onclick="goToStep(1)" class="px-5 py-2.5 rounded-xl border border-warm-border text-slate-600 font-semibold text-sm hover:bg-warm-sand">
+              &larr; 이전 단계
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow transition">
+              다음 단계 (비밀번호 설정) &rarr;
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 3: ACCESS CODE SETTING -->
+      <div id="wizard-step-3" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-warm-border space-y-6 hidden">
+        <div class="border-b border-warm-border pb-4">
+          <h3 class="text-xl font-bold text-warm-dark">Step 3. 예약 조회용 비밀번호 설정</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">향후 예약을 조회하거나 수정/취소할 때 사용할 4자리 비밀번호를 설정해 주세요.</p>
+        </div>
+
+        <form id="form-access-code" onsubmit="event.preventDefault(); submitReservation();" class="space-y-4 max-w-md mx-auto py-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">조회용 비밀번호 (4자리 숫자) <span class="text-red-500">*</span></label>
+            <input type="password" id="inputAccessCode" maxlength="4" required pattern="[0-9]{4}" placeholder="예: 1234" class="w-full px-4 py-3 text-center text-xl tracking-widest font-bold rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none">
+            <p class="text-xs text-slate-400 mt-1">숫자 4자리를 입력해 주세요.</p>
+          </div>
+
+          <div class="bg-warm-sand p-4 rounded-xl text-xs text-slate-600 space-y-1">
+            <p class="font-bold text-slate-700">🔒 개인정보 및 보안 안내</p>
+            <p>설정하신 비밀번호와 학생 이름, 연락처로 내 예약 건을 언제든지 확인하실 수 있습니다.</p>
+          </div>
+
+          <!-- Step 3 Navigation -->
+          <div class="pt-6 border-t border-warm-border flex justify-between">
+            <button type="button" onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl border border-warm-border text-slate-600 font-semibold text-sm hover:bg-warm-sand">
+              &larr; 이전 단계
+            </button>
+            <button type="submit" class="px-8 py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-base shadow-md transition">
+              최종 예약 완료하기 ✨
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 4: RESERVATION COMPLETE CONFIRMATION -->
+      <div id="wizard-step-4" class="bg-white rounded-2xl p-6 sm:p-10 shadow-sm border border-warm-border text-center space-y-6 hidden card-print">
+        <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto shadow-sm">
+          ✅
+        </div>
+        <div>
+          <h3 class="text-2xl font-bold text-warm-dark">진학 상담 예약이 완료되었습니다!</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">선택하신 일정에 맞추어 3학년 1반 교실로 방문해 주세요.</p>
+        </div>
+
+        <!-- Summary Receipt Card -->
+        <div id="confirmationReceiptCard" class="bg-warm-canvas border border-warm-border rounded-2xl p-6 text-left max-w-xl mx-auto space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4 no-print">
+          <button onclick="window.print()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-warm-border bg-white hover:bg-warm-sand text-slate-700 font-semibold text-sm transition flex items-center justify-center space-x-1.5">
+            <span>🖨️</span>
+            <span>예약 확인서 인쇄</span>
+          </button>
+          <button onclick="switchTab('my-booking')" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow transition">
+            내 예약 조회 페이지로 이동 &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MY BOOKING TAB (내 예약 조회/수정) -->
+    <section id="view-my-booking" class="space-y-6 hidden">
+      <!-- Search Box -->
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-warm-border max-w-2xl mx-auto">
+        <h3 class="text-lg font-bold text-warm-dark mb-2 flex items-center space-x-2">
+          <span>🔍</span>
+          <span>내 예약 조회하기</span>
+        </h3>
+        <p class="text-xs text-slate-500 mb-4">예약 시 입력하셨던 학생 이름과 비밀번호를 입력해 주세요.</p>
+
+        <form id="form-search-booking" onsubmit="event.preventDefault(); searchMyBooking();" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <input type="text" id="searchStudentName" required placeholder="학생 이름" class="w-full px-3.5 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+          </div>
+          <div>
+            <input type="password" id="searchAccessCode" maxlength="4" required placeholder="비밀번호 (4자리)" class="w-full px-3.5 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow transition">
+            조회하기
+          </button>
+        </form>
+      </div>
+
+      <!-- Search Result Display Area -->
+      <div id="myBookingResultContainer" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 4. AI COUNSELING HELPER TAB (AI 진학 가이드) -->
+    <section id="view-ai-guide" class="space-y-6 hidden">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-warm-border">
+        <div class="border-b border-warm-border pb-4 mb-6">
+          <div class="flex items-center space-x-2 text-sage-600 text-sm font-bold mb-1">
+            <span>🤖</span>
+            <span>스마트 맞춤 진학 컨설팅</span>
+          </div>
+          <h2 class="text-2xl font-bold text-warm-dark">AI 진학 상담 가이드 & 질문 추천</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">희망하는 고등학교 유형과 고민거리를 선택하시면 상담을 위한 맞춤 가이드와 질문 리스트를 자동으로 추천해 드립니다.</p>
+        </div>
+
+        <!-- Input Form -->
+        <form id="form-ai-guide" onsubmit="event.preventDefault(); generateAiGuide();" class="space-y-5 max-w-2xl">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">1. 희망 고등학교 유형</label>
+            <select id="aiSchoolChoice" class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+              <option value="GENERAL">🏫 일반계 고등학교 (인문계 / 자연계)</option>
+              <option value="VOCATIONAL">⚙️ 특성화고 / 마이스터고 (직업계고)</option>
+              <option value="UNDECIDED">❓ 아직 결정하지 못함 (일반고 vs 특성화고 고민)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2. 학생의 주요 관심 분야 및 적성</label>
+            <input type="text" id="aiInterests" placeholder="예: 컴퓨터 프로그래밍, 미술, 과학 실험, 수학 등" class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. 주요 고민사항 또는 학업 내신 성적 관련</label>
+            <input type="text" id="aiConcerns" placeholder="예: 내신 성적 중위권, 대학 진학 vs 빠른 취업 고민, 면접 준비 등" class="w-full px-4 py-2.5 rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none text-sm">
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow transition flex items-center justify-center space-x-2">
+            <span>✨</span>
+            <span>맞춤 가이드 및 질문 리스트 생성하기</span>
+          </button>
+        </form>
+
+        <!-- Result Display -->
+        <div id="aiGuideResultBox" class="mt-8 pt-8 border-t border-warm-border space-y-6 hidden">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TEACHER DASHBOARD TAB (담임교사 관리자) -->
+    <section id="view-teacher" class="space-y-6 hidden">
+      <!-- Passcode Auth Screen -->
+      <div id="teacherAuthBox" class="bg-white rounded-2xl p-8 shadow-sm border border-warm-border max-w-md mx-auto text-center space-y-4">
+        <div class="w-12 h-12 bg-sage-100 text-sage-600 rounded-full flex items-center justify-center text-2xl mx-auto">
+          🔒
+        </div>
+        <h3 class="text-xl font-bold text-warm-dark">담임교사 전용 접속</h3>
+        <p class="text-xs text-slate-500">교사 비밀번호를 입력해 주세요 (기본값: <span class="font-bold text-sage-700">1234</span>)</p>
+
+        <form onsubmit="event.preventDefault(); verifyTeacherPasscode();" class="space-y-3">
+          <input type="password" id="teacherPasscode" placeholder="비밀번호 입력" class="w-full px-4 py-2.5 text-center text-lg font-bold rounded-xl border border-warm-border focus:ring-2 focus:ring-sage-400 focus:outline-none">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow transition">
+            관리자 로그인
+          </button>
+        </form>
+      </div>
+
+      <!-- Main Teacher Dashboard Content -->
+      <div id="teacherDashboardContent" class="space-y-6 hidden">
+        <!-- Top Control Bar -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-warm-border shadow-sm">
+          <div>
+            <h2 class="text-xl font-bold text-warm-dark">담임교사 관리자 대시보드</h2>
+            <p class="text-xs text-slate-500">전체 상담 예약 건 현황 관리 및 타임슬롯 차단, CSV 명단 다운로드가 가능합니다.</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="exportReservationsCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+              <span>📊</span>
+              <span>엑셀/CSV 다운로드</span>
+            </button>
+            <button onclick="lockTeacherDashboard()" class="px-3 py-2 rounded-xl border border-warm-border text-slate-600 hover:bg-warm-sand text-xs font-semibold">
+              로그아웃
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Stats Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-warm-border shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">총 예약 건수</p>
+            <p id="statTotalBooked" class="text-2xl font-bold text-sage-700 mt-1">0건</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-warm-border shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">확정 예약</p>
+            <p id="statConfirmed" class="text-2xl font-bold text-emerald-600 mt-1">0건</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-warm-border shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">잔여 슬롯</p>
+            <p id="statRemainingSlots" class="text-2xl font-bold text-amber-600 mt-1">0개</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-warm-border shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">취소 건수</p>
+            <p id="statCancelled" class="text-2xl font-bold text-slate-400 mt-1">0건</p>
+          </div>
+        </div>
+
+        <!-- Sub Tabs in Teacher Dashboard -->
+        <div class="bg-white rounded-2xl border border-warm-border p-6 shadow-sm space-y-6">
+          <div class="flex space-x-2 border-b border-warm-border pb-3">
+            <button id="teacherSubTab-reservations" onclick="switchTeacherSubTab('reservations')" class="px-4 py-2 rounded-lg font-bold text-sm bg-sage-500 text-white">
+              📋 예약 현황 목록
+            </button>
+            <button id="teacherSubTab-slots" onclick="switchTeacherSubTab('slots')" class="px-4 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-sage-100">
+              🔒 슬롯 차단/마감 관리
+            </button>
+            <button id="teacherSubTab-config" onclick="switchTeacherSubTab('config')" class="px-4 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-sage-100">
+              ⚙️ 가정통신문 설정
+            </button>
+          </div>
+
+          <!-- TEACHER SUB TAB 1: RESERVATIONS TABLE -->
+          <div id="teacherView-reservations" class="space-y-4">
+            <!-- Filter & Search -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <input type="text" id="teacherSearchQuery" oninput="renderTeacherReservationsTable()" placeholder="학생/학부모 이름 또는 연락처 검색..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-warm-border text-xs focus:ring-2 focus:ring-sage-400 focus:outline-none">
+              <div class="flex items-center space-x-2 text-xs">
+                <span class="text-slate-500">상태 필터:</span>
+                <select id="teacherStatusFilter" onchange="renderTeacherReservationsTable()" class="px-2.5 py-1.5 rounded-lg border border-warm-border text-xs focus:outline-none">
+                  <option value="ALL">전체 보기</option>
+                  <option value="CONFIRMED">확정됨</option>
+                  <option value="COMPLETED">상담 완료</option>
+                  <option value="CANCELLED">취소됨</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="overflow-x-auto border border-warm-border rounded-xl">
+              <table class="w-full text-left text-xs text-slate-700">
+                <thead class="bg-warm-canvas border-b border-warm-border text-slate-600 font-bold uppercase">
+                  <tr>
+                    <th class="p-3">상담 일시</th>
+                    <th class="p-3">학생명</th>
+                    <th class="p-3">학부모명</th>
+                    <th class="p-3">연락처</th>
+                    <th class="p-3">진학 희망</th>
+                    <th class="p-3">희망 학교</th>
+                    <th class="p-3">사전 질문</th>
+                    <th class="p-3">상태</th>
+                    <th class="p-3 text-center">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="teacherReservationsTbody" class="divide-y divide-warm-border">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TEACHER SUB TAB 2: SLOTS MANAGEMENT -->
+          <div id="teacherView-slots" class="space-y-4 hidden">
+            <p class="text-xs text-slate-500">선생님 일정상 상담이 불가능한 타임슬롯을 클릭하여 사전 차단(Off)할 수 있습니다.</p>
+            <div id="teacherSlotsContainer" class="space-y-6">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- TEACHER SUB TAB 3: CONFIGURATION EDITOR -->
+          <div id="teacherView-config" class="space-y-4 hidden">
+            <form onsubmit="event.preventDefault(); saveNoticeConfig();" class="space-y-4 max-w-2xl">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">학교명</label>
+                  <input type="text" id="cfgSchoolName" class="w-full px-3.5 py-2 rounded-xl border border-warm-border text-xs">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">학년/반</label>
+                  <input type="text" id="cfgGradeClass" class="w-full px-3.5 py-2 rounded-xl border border-warm-border text-xs">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">담임교사 표기</label>
+                <input type="text" id="cfgTeacherName" class="w-full px-3.5 py-2 rounded-xl border border-warm-border text-xs">
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">가정통신문 제목</label>
+                <input type="text" id="cfgNoticeTitle" class="w-full px-3.5 py-2 rounded-xl border border-warm-border text-xs">
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">필독 안내 문구 (강조 영역)</label>
+                <textarea id="cfgMandatoryText" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-warm-border text-xs"></textarea>
+              </div>
+
+              <div class="pt-4 border-t border-warm-border flex justify-between">
+                <button type="button" onclick="resetAllDataToDefault()" class="px-4 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold">
+                  ⚠️ 초기 시범 데이터로 전체 리셋
+                </button>
+                <button type="submit" class="px-6 py-2 rounded-xl bg-sage-500 text-white font-bold text-xs hover:bg-sage-600 shadow">
+                  설정 저장하기
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-warm-dark text-slate-300 py-6 text-xs no-print mt-12 border-t border-slate-700">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-1">
+      <p class="font-bold text-white" id="footerSchoolInfo">00중학교 3학년 1반 진학상담 개별 예약 시스템</p>
+      <p>운영기간: 2026년 9월 1일(월) ~ 9월 5일(금) | 하루 8회 (회당 20분 개별 상담)</p>
+      <p class="text-slate-400 text-[11px] pt-2">© 2026 00중학교. Standalone Single HTML Application.</p>
+    </div>
+  </footer>
+
+  <!-- EDIT RESERVATION MODAL -->
+  <div id="editModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-warm-border">
+      <h3 class="text-lg font-bold text-warm-dark">예약 정보 수정</h3>
+      <form onsubmit="event.preventDefault(); saveEditedReservation();" class="space-y-3">
+        <input type="hidden" id="editResId">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">희망 고등학교 유형</label>
+          <select id="editHighSchoolChoice" class="w-full px-3 py-2 rounded-lg border border-warm-border text-xs">
+            <option value="GENERAL">일반계고등학교</option>
+            <option value="VOCATIONAL">특성화고 / 마이스터고</option>
+            <option value="UNDECIDED">아직 미정</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">희망 학교 목록</label>
+          <input type="text" id="editTargetSchools" class="w-full px-3 py-2 rounded-lg border border-warm-border text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">사전 질문 사항</label>
+          <textarea id="editPreQuestions" rows="3" class="w-full px-3 py-2 rounded-lg border border-warm-border text-xs"></textarea>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-lg border border-warm-border text-xs font-semibold">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sage-500 text-white text-xs font-bold">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION JAVASCRIPT LOGIC -->
+  <script>
+    // -------------------------------------------------------------
+    // INITIAL CONSTANTS & DEFAULT DATA
+    // -------------------------------------------------------------
+    const DEFAULT_CONFIG = {
+      schoolName: '00중학교',
+      gradeClass: '3학년 1반',
+      teacherName: '담임교사 드림',
+      noticeTitle: '2026학년도 2학기 3학년 1반 학부모 진학 상담 일정 안내',
+      startDate: '2026-09-01',
+      endDate: '2026-09-05',
+      slotsPerDay: 8,
+      durationMinutes: 20,
+      morningTimeRange: '오전 09:00 ~ 12:00 (총 4회)',
+      afternoonTimeRange: '오후 14:00 ~ 17:00 (총 4회)',
+      mandatoryNoticeText: '방문 전 상담하고 싶은 학교가 일반고인지 특성화고인지 부터 결정하고 오시면 감사하겠습니다.',
+    };
+
+    const CONSULTATION_DATES = [
+      { date: '2026-09-01', label: '9월 1일(월)' },
+      { date: '2026-09-02', label: '9월 2일(화)' },
+      { date: '2026-09-03', label: '9월 3일(수)' },
+      { date: '2026-09-04', label: '9월 4일(목)' },
+      { date: '2026-09-05', label: '9월 5일(금)' },
+    ];
+
+    const DAILY_SLOT_TIMES = [
+      { time: '09:00 ~ 09:20', session: 'MORNING', slotNumber: 1 },
+      { time: '09:40 ~ 10:00', session: 'MORNING', slotNumber: 2 },
+      { time: '10:20 ~ 10:40', session: 'MORNING', slotNumber: 3 },
+      { time: '11:00 ~ 11:20', session: 'MORNING', slotNumber: 4 },
+      { time: '14:00 ~ 14:20', session: 'AFTERNOON', slotNumber: 5 },
+      { time: '14:40 ~ 15:00', session: 'AFTERNOON', slotNumber: 6 },
+      { time: '15:20 ~ 15:40', session: 'AFTERNOON', slotNumber: 7 },
+      { time: '16:00 ~ 16:20', session: 'AFTERNOON', slotNumber: 8 },
+    ];
+
+    function createDefaultSlots() {
+      const slots = [];
+      CONSULTATION_DATES.forEach(d => {
+        DAILY_SLOT_TIMES.forEach(st => {
+          slots.push({
+            id: `slot_${d.date}_${st.slotNumber}`,
+            date: d.date,
+            dateLabel: d.label,
+            time: st.time,
+            session: st.session,
+            slotNumber: st.slotNumber,
+            isBlocked: false,
+          });
+        });
+      });
+      return slots;
+    }
+
+    const INITIAL_RESERVATIONS = [
+      {
+        id: 'res_001',
+        slotId: 'slot_2026-09-01_1',
+        date: '2026-09-01',
+        dateLabel: '9월 1일(월)',
+        time: '09:00 ~ 09:20',
+        session: 'MORNING',
+        studentName: '김민준',
+        parentName: '김철수',
+        contact: '010-1234-5678',
+        highSchoolChoice: 'GENERAL',
+        targetSchools: '서울고, 세종고',
+        preQuestions: '내신 성적 관리 방법 및 일반계고 진학 지원 전략 상담 희망합니다.',
+        status: 'CONFIRMED',
+        createdAt: '2026-08-25T10:30:00Z',
+        accessCode: '1234',
+      },
+      {
+        id: 'res_002',
+        slotId: 'slot_2026-09-02_5',
+        date: '2026-09-02',
+        dateLabel: '9월 2일(화)',
+        time: '14:00 ~ 14:20',
+        session: 'AFTERNOON',
+        studentName: '이서연',
+        parentName: '박영희',
+        contact: '010-9876-5432',
+        highSchoolChoice: 'VOCATIONAL',
+        targetSchools: '00공업고 소프트웨어과, IT미디어고',
+        preQuestions: '특성화고 특별전형 자격요건 및 취업/진학 트랙 비교 문의드립니다.',
+        status: 'CONFIRMED',
+        createdAt: '2026-08-26T14:15:00Z',
+        accessCode: '5678',
+      }
+    ];
+
+    // -------------------------------------------------------------
+    // STATE MANAGEMENT (LOCAL STORAGE)
+    // -------------------------------------------------------------
+    let noticeConfig = JSON.parse(localStorage.getItem('standalone_notice_config')) || DEFAULT_CONFIG;
+    let slots = JSON.parse(localStorage.getItem('standalone_slots')) || createDefaultSlots();
+    let reservations = JSON.parse(localStorage.getItem('standalone_reservations')) || INITIAL_RESERVATIONS;
+
+    let selectedDate = CONSULTATION_DATES[0].date;
+    let selectedSlotId = null;
+    let wizardCurrentStep = 1;
+    let isTeacherAuthenticated = false;
+
+    function saveState() {
+      localStorage.setItem('standalone_notice_config', JSON.stringify(noticeConfig));
+      localStorage.setItem('standalone_slots', JSON.stringify(slots));
+      localStorage.setItem('standalone_reservations', JSON.stringify(reservations));
+      updateHeaderBadges();
+    }
+
+    // -------------------------------------------------------------
+    // INITIALIZATION & TAB SWITCHING
+    // -------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNoticeView();
+      renderDateTabButtons();
+      renderSlotsForWizard();
+      updateHeaderBadges();
+    });
+
+    function updateHeaderBadges() {
+      const activeCount = reservations.filter(r => r.status !== 'CANCELLED').length;
+      document.getElementById('headerBookedBadge').innerText = `예약 건수: ${activeCount}건`;
+      document.getElementById('headerSchoolName').innerText = noticeConfig.schoolName;
+      document.getElementById('headerGradeClass').innerText = noticeConfig.gradeClass;
+    }
+
+    function switchTab(tabId) {
+      ['notice', 'reserve', 'my-booking', 'ai-guide', 'teacher'].forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const tabBtn = document.getElementById(`tab-${t}`);
+        if (t === tabId) {
+          viewEl.classList.remove('hidden');
+          tabBtn.className = 'px-3 py-2 rounded-lg font-medium transition flex items-center space-x-1.5 whitespace-nowrap bg-sage-500 text-white shadow-sm';
+        } else {
+          viewEl.classList.add('hidden');
+          tabBtn.className = 'px-3 py-2 rounded-lg font-medium transition flex items-center space-x-1.5 whitespace-nowrap text-slate-600 hover:bg-sage-100 hover:text-sage-700';
+        }
+      });
+
+      if (tabId === 'notice') renderNoticeView();
+      if (tabId === 'reserve') {
+        renderDateTabButtons();
+        renderSlotsForWizard();
+      }
+      if (tabId === 'teacher' && isTeacherAuthenticated) {
+        renderTeacherDashboard();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // NOTICE VIEW RENDERER
+    // -------------------------------------------------------------
+    function renderNoticeView() {
+      document.getElementById('noticeTitleText').innerText = noticeConfig.noticeTitle;
+      document.getElementById('noticeSubText').innerText = `${noticeConfig.schoolName} ${noticeConfig.gradeClass} 학부모님 안녕하십니까.`;
+      document.getElementById('noticeMandatoryText').innerText = noticeConfig.mandatoryNoticeText;
+      document.getElementById('noticeDateRange').innerText = `2026년 9월 1일(월) ~ 9월 5일(금) [총 5일간]`;
+      document.getElementById('noticeFooterSchoolName').innerText = `${noticeConfig.schoolName}장`;
+      document.getElementById('noticeFooterTeacher').innerText = `${noticeConfig.gradeClass} ${noticeConfig.teacherName}`;
+    }
+
+    // -------------------------------------------------------------
+    // WIZARD RENDERER & LOGIC
+    // -------------------------------------------------------------
+    function renderDateTabButtons() {
+      const container = document.getElementById('dateTabButtons');
+      container.innerHTML = CONSULTATION_DATES.map(d => {
+        const isSelected = d.date === selectedDate;
+        const countBooked = reservations.filter(r => r.date === d.date && r.status !== 'CANCELLED').length;
+        const remain = 8 - countBooked;
+
+        return `
+          <button type="button" onclick="selectWizardDate('${d.date}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex items-center space-x-1 ${
+            isSelected ? 'bg-sage-500 text-white shadow-sm' : 'text-slate-600 hover:bg-white'
+          }">
+            <span>${d.label}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isSelected ? 'bg-sage-700 text-white' : 'bg-slate-200 text-slate-700'}">${remain}석</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectWizardDate(dateStr) {
+      selectedDate = dateStr;
+      selectedSlotId = null;
+      renderDateTabButtons();
+      renderSlotsForWizard();
+      updateSelectedSlotPreview();
+    }
+
+    function renderSlotsForWizard() {
+      const daySlots = slots.filter(s => s.date === selectedDate);
+      const morningContainer = document.getElementById('morningSlotGrid');
+      const afternoonContainer = document.getElementById('afternoonSlotGrid');
+
+      morningContainer.innerHTML = '';
+      afternoonContainer.innerHTML = '';
+
+      daySlots.forEach(slot => {
+        const activeRes = reservations.find(r => r.slotId === slot.id && r.status !== 'CANCELLED');
+        const isBooked = !!activeRes;
+        const isBlocked = slot.isBlocked;
+        const isSelected = slot.id === selectedSlotId;
+
+        let slotCardHtml = '';
+
+        if (isBlocked) {
+          slotCardHtml = `
+            <div class="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-medium flex items-center justify-between">
+              <div>
+                <p class="font-bold">${slot.time}</p>
+                <p class="text-[11px] text-amber-600">상담 불가 (사전 차단)</p>
+              </div>
+              <span>🔒</span>
+            </div>
+          `;
+        } else if (isBooked) {
+          slotCardHtml = `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-medium flex items-center justify-between">
+              <div>
+                <p class="font-bold">${slot.time}</p>
+                <p class="text-[11px] text-slate-500">예약 마감</p>
+              </div>
+              <span>❌</span>
+            </div>
+          `;
+        } else {
+          slotCardHtml = `
+            <button type="button" onclick="selectSlot('${slot.id}')" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between text-xs ${
+              isSelected
+                ? 'border-sage-500 bg-sage-500 text-white ring-2 ring-sage-200 font-bold shadow-md'
+                : 'border-warm-border bg-white hover:border-sage-300 hover:bg-sage-50 text-slate-700 font-semibold'
+            }">
+              <div>
+                <p class="${isSelected ? 'text-white' : 'text-slate-800'}">${slot.time}</p>
+                <p class="text-[11px] ${isSelected ? 'text-sage-100' : 'text-sage-600'}">신청 가능</p>
+              </div>
+              <span>${isSelected ? '✅' : '👉'}</span>
+            </button>
+          `;
+        }
+
+        if (slot.session === 'MORNING') {
+          morningContainer.innerHTML += slotCardHtml;
+        } else {
+          afternoonContainer.innerHTML += slotCardHtml;
+        }
+      });
+    }
+
+    function selectSlot(slotId) {
+      selectedSlotId = slotId;
+      renderSlotsForWizard();
+      updateSelectedSlotPreview();
+    }
+
+    function updateSelectedSlotPreview() {
+      const nextBtn = document.getElementById('btn-step1-next');
+      const previewText = document.getElementById('selectedSlotPreviewText');
+
+      if (!selectedSlotId) {
+        nextBtn.disabled = true;
+        nextBtn.className = 'px-6 py-3 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm transition cursor-not-allowed';
+        previewText.innerText = '선택한 시간: 없음';
+      } else {
+        const slot = slots.find(s => s.id === selectedSlotId);
+        nextBtn.disabled = false;
+        nextBtn.className = 'px-6 py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-bold text-sm shadow transition';
+        previewText.innerText = `선택한 시간: ${slot.dateLabel} ${slot.time}`;
+      }
+    }
+
+    function goToStep(stepNum) {
+      wizardCurrentStep = stepNum;
+
+      [1, 2, 3, 4].forEach(s => {
+        const stepView = document.getElementById(`wizard-step-${s}`);
+        const stepNumEl = document.getElementById(`step-num-${s}`);
+        const stepIndEl = document.getElementById(`step-ind-${s}`);
+
+        if (s === stepNum) {
+          stepView.classList.remove('hidden');
+          stepNumEl.className = 'w-9 h-9 rounded-full bg-sage-500 text-white font-bold flex items-center justify-center text-sm ring-4 ring-sage-100';
+        } else {
+          stepView.classList.add('hidden');
+          stepNumEl.className = 'w-9 h-9 rounded-full bg-slate-200 text-slate-500 font-bold flex items-center justify-center text-sm';
+        }
+      });
+
+      if (stepNum === 2 && selectedSlotId) {
+        const slot = slots.find(s => s.id === selectedSlotId);
+        document.getElementById('step2SlotSummary').innerText = `${slot.dateLabel} ${slot.time}`;
+      }
+    }
+
+    function submitReservation() {
+      const slot = slots.find(s => s.id === selectedSlotId);
+      const studentName = document.getElementById('inputStudentName').value.trim();
+      const parentName = document.getElementById('inputParentName').value.trim();
+      const contact = document.getElementById('inputContact').value.trim();
+      const highSchoolChoice = document.querySelector('input[name="highSchoolChoice"]:checked').value;
+      const targetSchools = document.getElementById('inputTargetSchools').value.trim();
+      const preQuestions = document.getElementById('inputPreQuestions').value.trim();
+      const accessCode = document.getElementById('inputAccessCode').value.trim();
+
+      if (!studentName || !parentName || !contact || !accessCode) {
+        alert('필수 정보를 모두 입력해 주세요.');
+        return;
+      }
+
+      const newRes = {
+        id: 'res_' + Date.now(),
+        slotId: slot.id,
+        date: slot.date,
+        dateLabel: slot.dateLabel,
+        time: slot.time,
+        session: slot.session,
+        studentName,
+        parentName,
+        contact,
+        highSchoolChoice,
+        targetSchools,
+        preQuestions,
+        status: 'CONFIRMED',
+        createdAt: new Date().toISOString(),
+        accessCode,
+      };
+
+      reservations.unshift(newRes);
+      saveState();
+
+      // Render Confirmation Receipt
+      renderConfirmationReceipt(newRes);
+      goToStep(4);
+    }
+
+    function renderConfirmationReceipt(res) {
+      const typeText = res.highSchoolChoice === 'GENERAL' ? '일반계고등학교' : res.highSchoolChoice === 'VOCATIONAL' ? '특성화고 / 마이스터고' : '아직 미정';
+
+      document.getElementById('confirmationReceiptCard').innerHTML = `
+        <div class="border-b border-warm-border pb-3 flex justify-between items-center">
+          <span class="text-xs font-bold text-sage-700 bg-sage-100 px-2.5 py-1 rounded-full">예약 확정증</span>
+          <span class="text-xs text-slate-400">비밀번호: ****</span>
+        </div>
+        <div class="space-y-2 text-xs sm:text-sm text-slate-700 pt-2">
+          <div class="flex"><span class="font-bold w-24 text-slate-500">상담 일시:</span><span class="font-bold text-sage-800">${res.dateLabel} ${res.time}</span></div>
+          <div class="flex"><span class="font-bold w-24 text-slate-500">학생 이름:</span><span>${res.studentName}</span></div>
+          <div class="flex"><span class="font-bold w-24 text-slate-500">학부모 이름:</span><span>${res.parentName} (${res.contact})</span></div>
+          <div class="flex"><span class="font-bold w-24 text-slate-500">희망 학교유형:</span><span>${typeText}</span></div>
+          ${res.targetSchools ? `<div class="flex"><span class="font-bold w-24 text-slate-500">희망 학교:</span><span>${res.targetSchools}</span></div>` : ''}
+          ${res.preQuestions ? `<div class="flex"><span class="font-bold w-24 text-slate-500">사전 질문:</span><span>${res.preQuestions}</span></div>` : ''}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------
+    // MY BOOKING SEARCH & ACTIONS
+    // -------------------------------------------------------------
+    function searchMyBooking() {
+      const nameInput = document.getElementById('searchStudentName').value.trim();
+      const codeInput = document.getElementById('searchAccessCode').value.trim();
+      const container = document.getElementById('myBookingResultContainer');
+
+      const matches = reservations.filter(r => r.studentName === nameInput && r.accessCode === codeInput);
+
+      if (matches.length === 0) {
+        container.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center text-amber-900 text-sm">
+            ❌ 일치하는 예약 내역을 찾을 수 없습니다.<br>
+            <span class="text-xs text-amber-700 mt-1 block">학생 이름과 4자리 비밀번호를 다시 확인해 주세요.</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = matches.map(res => {
+        const isCancelled = res.status === 'CANCELLED';
+        const choiceText = res.highSchoolChoice === 'GENERAL' ? '일반계고등학교' : res.highSchoolChoice === 'VOCATIONAL' ? '특성화고 / 마이스터고' : '아직 미정';
+
+        return `
+          <div class="bg-white border ${isCancelled ? 'border-slate-200 opacity-65' : 'border-warm-border'} rounded-2xl p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-warm-border pb-3">
+              <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isCancelled ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800'}">
+                  ${isCancelled ? '취소된 예약' : '확정된 예약'}
+                </span>
+                <span class="text-xs text-slate-400">신청일: ${new Date(res.createdAt).toLocaleDateString()}</span>
+              </div>
+              ${!isCancelled ? `
+                <div class="flex space-x-2">
+                  <button onclick="openEditModal('${res.id}')" class="px-3 py-1 rounded-lg border border-warm-border text-xs font-semibold text-slate-600 hover:bg-warm-sand">수정</button>
+                  <button onclick="cancelReservation('${res.id}')" class="px-3 py-1 rounded-lg border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50">예약 취소</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div><span class="text-slate-500 font-bold">상담 일시:</span> <strong class="text-sage-800">${res.dateLabel} ${res.time}</strong></div>
+              <div><span class="text-slate-500 font-bold">학생 / 학부모:</span> ${res.studentName} / ${res.parentName} (${res.contact})</div>
+              <div><span class="text-slate-500 font-bold">희망 학교유형:</span> ${choiceText}</div>
+              <div><span class="text-slate-500 font-bold">희망 학교:</span> ${res.targetSchools || '미작성'}</div>
+              <div class="sm:col-span-2"><span class="text-slate-500 font-bold">사전 문의사항:</span> ${res.preQuestions || '미작성'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cancelReservation(resId) {
+      if (confirm('정말로 이 예약을 취소하시겠습니까? 취소 후 해당 시간대는 타인이 예약할 수 있게 됩니다.')) {
+        const res = reservations.find(r => r.id === resId);
+        if (res) {
+          res.status = 'CANCELLED';
+          saveState();
+          searchMyBooking();
+          alert('예약이 성공적으로 취소되었습니다.');
+        }
+      }
+    }
+
+    function openEditModal(resId) {
+      const res = reservations.find(r => r.id === resId);
+      if (!res) return;
+      document.getElementById('editResId').value = res.id;
+      document.getElementById('editHighSchoolChoice').value = res.highSchoolChoice;
+      document.getElementById('editTargetSchools').value = res.targetSchools || '';
+      document.getElementById('editPreQuestions').value = res.preQuestions || '';
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.add('hidden');
+    }
+
+    function saveEditedReservation() {
+      const resId = document.getElementById('editResId').value;
+      const res = reservations.find(r => r.id === resId);
+      if (res) {
+        res.highSchoolChoice = document.getElementById('editHighSchoolChoice').value;
+        res.targetSchools = document.getElementById('editTargetSchools').value.trim();
+        res.preQuestions = document.getElementById('editPreQuestions').value.trim();
+        saveState();
+        closeEditModal();
+        searchMyBooking();
+        alert('예약 정보가 수정되었습니다.');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // AI COUNSELING HELPER
+    // -------------------------------------------------------------
+    function generateAiGuide() {
+      const choice = document.getElementById('aiSchoolChoice').value;
+      const interests = document.getElementById('aiInterests').value.trim();
+      const concerns = document.getElementById('aiConcerns').value.trim();
+      const resultBox = document.getElementById('aiGuideResultBox');
+
+      let analysis = '';
+      let questions = [];
+      let checklist = [];
+
+      if (choice === 'GENERAL') {
+        analysis = `일반계 고등학교는 인문/자연 계열의 대학 진학을 주목적으로 하는 교육과정을 제공합니다. 주요 대학 입시에서 내신 관리와 수시/정시 종합 전형 준비가 핵심이며, 학생의 학업 의지와 자기주도 학습 습관이 중요합니다.`;
+        questions = [
+          '학생의 성적 수준으로 지원 가능한 구체적인 인근 일반고 지망 순위 추천',
+          '해당 일반고의 수시/정시 대학 진학률 및 분위기 특성',
+          '고등학교 진학 전 겨울방학 동안 수학/영어 선행학습 가이드'
+        ];
+        checklist = [
+          '중학교 3학년 2학기 지필평가 내신 성적 추이 점검',
+          '관심 있는 일반고 1~3지망 지망 학교 리스트 작성',
+          '학생의 희망 대학 계열(문과/이과/공학/예체능) 대략적 구상'
+        ];
+      } else if (choice === 'VOCATIONAL') {
+        analysis = `특성화고 및 마이스터고는 전문 직업 교육과 실습을 통해 빠른 사회 진출 또는 공기업/대기업 취업, 특성화고 특별전형을 통한 대학교 진학을 도모합니다. 전공 분야에 대한 적성과 관심도가 성패를 좌우합니다.`;
+        questions = [
+          '희망 전공학과(소프트웨어, 디자인, 공학 등)의 취업률 및 진학 트랙 현황',
+          '특성화고 특별전형 및 마이스터고 입시 전형 자격요건 점검',
+          '자격증 취득 및 실기/면접고사 준비 가이드'
+        ];
+        checklist = [
+          '관심 전공 분야 자격증 및 실습 적성 확인',
+          '특성화고 입학 설명회 참석 및 신입생 모시리즈 확인',
+          '출결 점수 및 봉사활동 점수 최종 점검'
+        ];
+      } else {
+        analysis = `일반고와 특성화고 중 진로가 명확하지 않은 상태라면, 학생의 적성, 성향, 학업 스트레스 수용도 및 장래희망을 종합적으로 고려해야 합니다. 대학 진학 의지와 직업 직무 관심도를 비교해 판단해 드립니다.`;
+        questions = [
+          '담임선생님이 관찰하신 학생의 학교생활 적성과 학습 성향 의견 청취',
+          '일반고 진학 시 내신 경쟁 부담 vs 특성화고 진학 시 전공적응 가능성 비교',
+          '향후 진로가 변경될 경우의 전과 또는 대학진학 가능성 비교'
+        ];
+        checklist = [
+          '학생과 성적표/적성검사 결과지를 함께 보며 진솔한 진로 대화',
+          '일반고 및 특성화고 각각의 1년 뒤 예상 모습 비교 토의',
+          '상담 시 담임선생님께 드릴 질문 3가지 미리 메모'
+        ];
+      }
+
+      resultBox.innerHTML = `
+        <div class="bg-sage-50 border border-sage-200 rounded-2xl p-6 space-y-4">
+          <h4 class="font-bold text-sage-900 text-base flex items-center space-x-2">
+            <span>💡</span>
+            <span>선택하신 진학 유형 맞춤 분석</span>
+          </h4>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${analysis}</p>
+          ${interests ? `<p class="text-xs text-sage-800"><strong>관심 분야:</strong> ${interests}</p>` : ''}
+          ${concerns ? `<p class="text-xs text-sage-800"><strong>고민 사항:</strong> ${concerns}</p>` : ''}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white border border-warm-border p-5 rounded-2xl space-y-3">
+            <h5 class="font-bold text-warm-dark text-sm flex items-center space-x-1.5">
+              <span>❓</span>
+              <span>담임선생님께 드릴 추천 질문 3가지</span>
+            </h5>
+            <ol class="space-y-2 text-xs text-slate-700 list-decimal list-inside">
+              ${questions.map(q => `<li class="leading-relaxed">${q}</li>`).join('')}
+            </ol>
+          </div>
+
+          <div class="bg-white border border-warm-border p-5 rounded-2xl space-y-3">
+            <h5 class="font-bold text-warm-dark text-sm flex items-center space-x-1.5">
+              <span>📋</span>
+              <span>상담 전 사전 준비 체크리스트</span>
+            </h5>
+            <ul class="space-y-2 text-xs text-slate-700">
+              ${checklist.map(c => `<li class="flex items-start space-x-2"><span>☑️</span><span>${c}</span></li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+
+      resultBox.classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------
+    // TEACHER DASHBOARD LOGIC
+    // -------------------------------------------------------------
+    function verifyTeacherPasscode() {
+      const code = document.getElementById('teacherPasscode').value;
+      if (code === '1234' || code === '0000') {
+        isTeacherAuthenticated = true;
+        document.getElementById('teacherAuthBox').classList.add('hidden');
+        document.getElementById('teacherDashboardContent').classList.remove('hidden');
+        renderTeacherDashboard();
+      } else {
+        alert('비밀번호가 올바르지 않습니다. (기본 비밀번호: 1234)');
+      }
+    }
+
+    function lockTeacherDashboard() {
+      isTeacherAuthenticated = false;
+      document.getElementById('teacherAuthBox').classList.remove('hidden');
+      document.getElementById('teacherDashboardContent').classList.add('hidden');
+    }
+
+    function renderTeacherDashboard() {
+      const activeRes = reservations.filter(r => r.status !== 'CANCELLED');
+      const confirmedRes = reservations.filter(r => r.status === 'CONFIRMED');
+      const cancelledRes = reservations.filter(r => r.status === 'CANCELLED');
+      const totalSlotsCount = slots.length;
+
+      document.getElementById('statTotalBooked').innerText = `${activeRes.length}건`;
+      document.getElementById('statConfirmed').innerText = `${confirmedRes.length}건`;
+      document.getElementById('statRemainingSlots').innerText = `${totalSlotsCount - activeRes.length}개`;
+      document.getElementById('statCancelled').innerText = `${cancelledRes.length}건`;
+
+      renderTeacherReservationsTable();
+      renderTeacherSlotsManagement();
+      loadNoticeConfigToForm();
+    }
+
+    function switchTeacherSubTab(subTab) {
+      ['reservations', 'slots', 'config'].forEach(t => {
+        const btn = document.getElementById(`teacherSubTab-${t}`);
+        const view = document.getElementById(`teacherView-${t}`);
+        if (t === subTab) {
+          btn.className = 'px-4 py-2 rounded-lg font-bold text-sm bg-sage-500 text-white';
+          view.classList.remove('hidden');
+        } else {
+          btn.className = 'px-4 py-2 rounded-lg font-bold text-sm text-slate-600 hover:bg-sage-100';
+          view.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderTeacherReservationsTable() {
+      const tbody = document.getElementById('teacherReservationsTbody');
+      const query = document.getElementById('teacherSearchQuery').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('teacherStatusFilter').value;
+
+      let filtered = reservations.filter(r => {
+        const matchQ = r.studentName.toLowerCase().includes(query) ||
+                       r.parentName.toLowerCase().includes(query) ||
+                       r.contact.includes(query);
+        const matchS = statusFilter === 'ALL' || r.status === statusFilter;
+        return matchQ && matchS;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-8 text-center text-slate-400">등록되거나 검색된 예약 내역이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const choiceBadge = r.highSchoolChoice === 'GENERAL' ? '일반고' : r.highSchoolChoice === 'VOCATIONAL' ? '특성화고' : '미정';
+        return `
+          <tr class="hover:bg-warm-canvas transition">
+            <td class="p-3 font-bold text-sage-800">${r.dateLabel}<br>${r.time}</td>
+            <td class="p-3 font-bold">${r.studentName}</td>
+            <td class="p-3">${r.parentName}</td>
+            <td class="p-3">${r.contact}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${choiceBadge}</span></td>
+            <td class="p-3 text-[11px] text-slate-600 max-w-[120px] truncate" title="${r.targetSchools || ''}">${r.targetSchools || '-'}</td>
+            <td class="p-3 text-[11px] text-slate-600 max-w-[150px] truncate" title="${r.preQuestions || ''}">${r.preQuestions || '-'}</td>
+            <td class="p-3">
+              <select onchange="changeReservationStatus('${r.id}', this.value)" class="px-2 py-1 rounded text-xs border border-warm-border">
+                <option value="CONFIRMED" ${r.status === 'CONFIRMED' ? 'selected' : ''}>확정</option>
+                <option value="COMPLETED" ${r.status === 'COMPLETED' ? 'selected' : ''}>완료</option>
+                <option value="CANCELLED" ${r.status === 'CANCELLED' ? 'selected' : ''}>취소</option>
+              </select>
+            </td>
+            <td class="p-3 text-center">
+              <button onclick="deleteReservationByTeacher('${r.id}')" class="text-red-500 hover:underline">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function changeReservationStatus(resId, status) {
+      const res = reservations.find(r => r.id === resId);
+      if (res) {
+        res.status = status;
+        saveState();
+        renderTeacherDashboard();
+      }
+    }
+
+    function deleteReservationByTeacher(resId) {
+      if (confirm('이 예약을 목록에서 완전히 삭제하시겠습니까?')) {
+        reservations = reservations.filter(r => r.id !== resId);
+        saveState();
+        renderTeacherDashboard();
+      }
+    }
+
+    function renderTeacherSlotsManagement() {
+      const container = document.getElementById('teacherSlotsContainer');
+      container.innerHTML = CONSULTATION_DATES.map(d => {
+        const daySlots = slots.filter(s => s.date === d.date);
+
+        return `
+          <div class="border border-warm-border rounded-xl p-4 bg-warm-canvas">
+            <h4 class="font-bold text-warm-dark text-sm mb-3 flex items-center justify-between">
+              <span>📅 ${d.label}</span>
+              <button onclick="toggleBlockWholeDay('${d.date}')" class="text-xs text-sage-700 underline">이 날짜 전체 차단/해제</button>
+            </h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${daySlots.map(s => `
+                <button onclick="toggleSlotBlock('${s.id}')" class="p-2 rounded-lg text-xs font-semibold text-left transition flex items-center justify-between ${
+                  s.isBlocked ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-white text-slate-700 border border-warm-border hover:bg-sage-50'
+                }">
+                  <span>${s.time}</span>
+                  <span>${s.isBlocked ? '🔒 차단' : '⭕ 가능'}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSlotBlock(slotId) {
+      const slot = slots.find(s => s.id === slotId);
+      if (slot) {
+        slot.isBlocked = !slot.isBlocked;
+        saveState();
+        renderTeacherSlotsManagement();
+      }
+    }
+
+    function toggleBlockWholeDay(dateStr) {
+      const daySlots = slots.filter(s => s.date === dateStr);
+      const allBlocked = daySlots.every(s => s.isBlocked);
+      daySlots.forEach(s => s.isBlocked = !allBlocked);
+      saveState();
+      renderTeacherSlotsManagement();
+    }
+
+    function loadNoticeConfigToForm() {
+      document.getElementById('cfgSchoolName').value = noticeConfig.schoolName;
+      document.getElementById('cfgGradeClass').value = noticeConfig.gradeClass;
+      document.getElementById('cfgTeacherName').value = noticeConfig.teacherName;
+      document.getElementById('cfgNoticeTitle').value = noticeConfig.noticeTitle;
+      document.getElementById('cfgMandatoryText').value = noticeConfig.mandatoryNoticeText;
+    }
+
+    function saveNoticeConfig() {
+      noticeConfig.schoolName = document.getElementById('cfgSchoolName').value.trim();
+      noticeConfig.gradeClass = document.getElementById('cfgGradeClass').value.trim();
+      noticeConfig.teacherName = document.getElementById('cfgTeacherName').value.trim();
+      noticeConfig.noticeTitle = document.getElementById('cfgNoticeTitle').value.trim();
+      noticeConfig.mandatoryNoticeText = document.getElementById('cfgMandatoryText').value.trim();
+
+      saveState();
+      renderNoticeView();
+      alert('가정통신문 설정이 저장되었습니다.');
+    }
+
+    function resetAllDataToDefault() {
+      if (confirm('모든 예약과 설정 내역을 초기화하고 기본 샘플 데이터로 복원하시겠습니까?')) {
+        noticeConfig = { ...DEFAULT_CONFIG };
+        slots = createDefaultSlots();
+        reservations = [ ...INITIAL_RESERVATIONS ];
+        saveState();
+        renderNoticeView();
+        renderTeacherDashboard();
+        alert('초기화가 완료되었습니다.');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // CSV EXPORT FOR TEACHER (EXCEL COMPATIBLE UTF-8 BOM)
+    // -------------------------------------------------------------
+    function exportReservationsCSV() {
+      const activeRes = reservations.filter(r => r.status !== 'CANCELLED');
+      if (activeRes.length === 0) {
+        alert('다운로드할 활성 예약 내역이 없습니다.');
+        return;
+      }
+
+      let csvContent = '\uFEFF'; // UTF-8 BOM for Korean Excel
+      csvContent += '상담일자,상담시간,학생이름,학부모이름,연락처,희망고교유형,희망학교,사전질문사항,예약상태,신청일시\n';
+
+      activeRes.forEach(r => {
+        const typeStr = r.highSchoolChoice === 'GENERAL' ? '일반고' : r.highSchoolChoice === 'VOCATIONAL' ? '특성화고' : '미정';
+        const targetClean = (r.targetSchools || '').replace(/"/g, '""');
+        const preQClean = (r.preQuestions || '').replace(/"/g, '""');
+
+        csvContent += `"${r.dateLabel}","${r.time}","${r.studentName}","${r.parentName}","${r.contact}","${typeStr}","${targetClean}","${preQClean}","${r.status}","${r.createdAt}"\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${noticeConfig.schoolName}_${noticeConfig.gradeClass}_진학상담예약명단.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
